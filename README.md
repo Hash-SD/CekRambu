@@ -2,7 +2,7 @@
 
 **Deteksi Gambar** adalah aplikasi Streamlit untuk mengunggah foto atau mengambil gambar dari kamera, lalu melihat objek yang ditemukan model YOLO beserta lokasi dan tingkat keyakinannya. Proyek ini menargetkan **30 kelas rambu lalu lintas Indonesia** menggunakan YOLOv8 Nano.
 
-> **Status model saat ini:** `yolov8n.pt` di direktori proyek adalah bobot dasar dengan **80 kelas objek umum**. Aplikasi dapat dipakai untuk mencoba unggah dan deteksi gambar, tetapi hasilnya belum mewakili model 30 kelas rambu Indonesia. Dataset, checkpoint hasil training 30 kelas, dan angka evaluasi test belum tersedia di repositori ini.
+> **Status model saat ini:** `yolov8n.pt` di direktori proyek adalah checkpoint deteksi dengan **30 kelas rambu Indonesia**. Nama dan urutan kelas pada checkpoint cocok dengan katalog di [`app/config.py`](app/config.py).
 
 ## Yang bisa dilakukan aplikasi
 
@@ -18,7 +18,7 @@
 Jalankan perintah berikut di PowerShell dari folder proyek. Python **3.11** direkomendasikan sesuai [`.python-version`](.python-version) dan [`runtime.txt`](runtime.txt).
 
 ```powershell
-cd D:\cognidesk
+cd D:\CekRambu
 python --version
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
@@ -36,20 +36,27 @@ Di macOS atau Linux, aktifkan lingkungan virtual dengan `source .venv/bin/activa
 3. Baca ringkasan deteksi di atas gambar. Periksa kotak dan label pada gambar hasil; informasi berkas ada di bawah kedua gambar.
 4. Klik **Unduh Hasil PNG** jika ingin menyimpan gambar beranotasi.
 
-Jika tidak ada objek yang terdeteksi, coba gambar yang lebih jelas atau turunkan ambang. Bobot dasar 80 kelas tidak mengenali semua jenis rambu Indonesia; hasil kosong pada rambu tertentu belum berarti alur unggah gagal.
+Jika tidak ada rambu yang terdeteksi, coba gambar yang lebih jelas atau turunkan ambang. Hasil kosong pada satu gambar belum berarti alur unggah gagal.
 
-## Dari bobot dasar ke model 30 kelas
+## Model dan evaluasi
 
-| Komponen | Kondisi saat ini | Target proyek |
-| --- | --- | --- |
-| Berkas yang dibaca aplikasi | `yolov8n.pt` | Tetap `yolov8n.pt`, diganti dengan checkpoint hasil training |
-| Jumlah kelas model | 80 kelas objek umum | 30 kelas rambu Indonesia |
-| Dataset dan anotasi | Belum disertakan | Gambar dan anotasi bounding box berformat YOLO |
-| Evaluasi pada data test | Belum tersedia | Precision, recall, mAP50, dan mAP50–95 |
+| Komponen | Kondisi saat ini |
+| --- | --- |
+| Berkas yang dibaca aplikasi | `yolov8n.pt`, checkpoint deteksi YOLOv8 Nano |
+| Jumlah kelas model | 30 kelas rambu Indonesia |
+| Dataset dan anotasi | Belum disertakan di repositori |
+| Skrip dan data evaluasi | Belum disertakan di repositori |
 
-Alur yang direncanakan: siapkan anotasi 30 kelas dalam format YOLO, bagi data untuk training/validasi/test, latih YOLOv8 Nano, evaluasi pada data test, lalu tempatkan checkpoint hasil training di root proyek dengan nama `yolov8n.pt`. Nama dan urutan kelas target tercantum di [`app/config.py`](app/config.py). Aplikasi membaca nama kelas aktual dari checkpoint yang sedang dipakai.
+Pemilik model melaporkan hasil evaluasi berikut pada **data test**. Dataset, pembagian data, dan skrip evaluasinya belum tersedia di repositori, sehingga angka ini belum dapat diverifikasi ulang dari kode proyek.
 
-**Belum ada nilai precision, recall, mAP50, atau mAP50–95 yang dapat dilaporkan.** Angka pada halaman hasil deteksi adalah keyakinan prediksi per gambar, bukan metrik evaluasi pada data test.
+| Metrik data test | Nilai yang dilaporkan |
+| --- | ---: |
+| Precision | 0,9874 |
+| Recall | 0,9954 |
+| mAP50 | 0,9897 |
+| mAP50–95 | 0,9713 |
+
+Checkpoint juga menyimpan metrik validasi saat training yang berbeda: precision 0,99369; recall 0,991; mAP50 0,99232; dan mAP50–95 0,97745. Angka pada halaman hasil deteksi adalah keyakinan prediksi per gambar, bukan metrik evaluasi model.
 
 <details>
 <summary><strong>Lihat 30 kelas rambu yang ditargetkan</strong></summary>
@@ -84,7 +91,7 @@ app/
   main.py            Antarmuka Streamlit
 tests/               Tes unit dan alur unggah satu gambar
 streamlit_app.py     Titik masuk aplikasi
-yolov8n.pt           Bobot dasar saat ini; kelak diganti checkpoint 30 kelas
+yolov8n.pt           Checkpoint deteksi 30 kelas rambu Indonesia
 ```
 
 ## Menjalankan tes

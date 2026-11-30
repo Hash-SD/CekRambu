@@ -7,6 +7,8 @@ from pathlib import Path
 
 from PIL import Image
 
+from app.config import EXPECTED_CLASSES, TRAFFIC_SIGN_CLASSES
+
 
 logger = logging.getLogger(__name__)
 
@@ -50,6 +52,10 @@ def load_detector(path: Path):
         model = YOLO(str(path))
         if model.task != "detect":
             raise CheckpointError("Checkpoint harus berupa model deteksi objek.")
+        if model.names != TRAFFIC_SIGN_CLASSES:
+            raise CheckpointError(
+                f"Checkpoint harus berisi tepat {EXPECTED_CLASSES} kelas rambu sesuai katalog aplikasi."
+            )
         return model
     except CheckpointError:
         raise

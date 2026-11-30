@@ -88,17 +88,29 @@ def test_group_detections_combines_labels_and_ranks_by_peak_confidence():
 def test_load_detector_accepts_thirty_class_detection_model(tmp_path, monkeypatch):
     checkpoint = tmp_path / "best.pt"
     checkpoint.write_bytes(b"model")
-    model = SimpleNamespace(task="detect", names={i: str(i) for i in range(30)})
+    model = SimpleNamespace(task="detect", names=dict(TRAFFIC_SIGN_CLASSES))
     monkeypatch.setitem(sys.modules, "ultralytics", SimpleNamespace(YOLO=lambda path: model))
     assert load_detector(checkpoint) is model
 
 
-def test_load_detector_accepts_eighty_class_base_model(tmp_path, monkeypatch):
+def test_load_detector_rejects_checkpoint_with_other_class_count(tmp_path, monkeypatch):
     checkpoint = tmp_path / "yolov8n.pt"
     checkpoint.write_bytes(b"model")
     model = SimpleNamespace(task="detect", names={i: str(i) for i in range(80)})
     monkeypatch.setitem(sys.modules, "ultralytics", SimpleNamespace(YOLO=lambda path: model))
-    assert load_detector(checkpoint) is model
+    with pytest.raises(CheckpointError, match="30 kelas rambu"):
+        load_detector(checkpoint)
+
+
+def test_load_detector_rejects_mismatched_thirty_class_catalog(tmp_path, monkeypatch):
+    checkpoint = tmp_path / "yolov8n.pt"
+    checkpoint.write_bytes(b"model")
+    names = dict(TRAFFIC_SIGN_CLASSES)
+    names[0] = "kelas lain"
+    model = SimpleNamespace(task="detect", names=names)
+    monkeypatch.setitem(sys.modules, "ultralytics", SimpleNamespace(YOLO=lambda path: model))
+    with pytest.raises(CheckpointError, match="30 kelas rambu"):
+        load_detector(checkpoint)
 
 
 def test_load_detector_rejects_other_model_task(tmp_path, monkeypatch):

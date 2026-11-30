@@ -2,7 +2,7 @@
 
 ## Tujuan halaman
 
-Pengguna memilih satu foto, melihat objek yang terdeteksi, dan memeriksa lokasi serta keyakinan tiap deteksi tanpa harus membaca panel yang padat. Nama aplikasi adalah **Rambu Nusantara**; **Deteksi Gambar** adalah nama model yang ditampilkan. Bobot dasar saat ini mengenali 80 kelas umum. Identitas visual tidak boleh memberi kesan bahwa model tersebut sudah dilatih untuk 30 kelas rambu Indonesia.
+Pengguna memilih satu foto, melihat rambu yang terdeteksi, dan memeriksa lokasi serta keyakinan tiap deteksi tanpa harus membaca panel yang padat. Nama aplikasi adalah **Rambu Nusantara**; **Deteksi Gambar** adalah nama model yang ditampilkan. Checkpoint saat ini mengenali tepat 30 kelas rambu Indonesia sesuai katalog aplikasi.
 
 ## Arah visual
 
@@ -24,8 +24,8 @@ Gunakan font sistem Apple bila tersedia, dengan Inter sebagai pengganti. Angka I
 
 1. **Header singkat:** tujuan aplikasi dan tindakan utama, tanpa angka performa yang belum terukur.
 2. **Area input:** tab unggah JPG/PNG dan kamera; ambang keyakinan berada di sidebar.
-3. **Ringkasan hasil:** jumlah objek, keyakinan tertinggi, dan rata-rata keyakinan dihitung dari semua deteksi.
-4. **Satu panel daftar hasil:** tiga jenis objek dengan keyakinan tertinggi langsung terlihat. Label sama digabung menjadi satu baris, misalnya `car · 3 objek`. Ikon panah membuka kartu detail terpisah untuk tiap kotak; nama kelas tidak diulang di tombol. Tombol **Lihat lainnya** menampilkan jenis keempat dan seterusnya.
+3. **Ringkasan hasil:** jumlah rambu, keyakinan tertinggi, dan rata-rata keyakinan dihitung dari semua deteksi.
+4. **Satu panel daftar hasil:** tiga jenis rambu dengan keyakinan tertinggi langsung terlihat. Label sama digabung menjadi satu baris, misalnya `Dilarang Parkir · 3 rambu`. Ikon panah membuka kartu detail terpisah untuk tiap kotak; nama kelas tidak diulang di tombol. Tombol **Lihat lainnya** menampilkan jenis keempat dan seterusnya.
 5. **Dua gambar:** gambar asli dan gambar dengan kotak deteksi berdampingan di layar lebar, lalu bertumpuk pada layar kecil.
 6. **Metadata berkas:** nama, resolusi, ukuran, ambang, dan waktu proses berada di bawah gambar.
 

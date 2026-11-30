@@ -70,7 +70,12 @@ def cached_decode_image(raw_bytes: bytes):
 
 
 @st.cache_data(max_entries=32, ttl=1800, show_spinner=False)
-def cached_encode_png(image_digest: str, confidence: float, _annotated_image) -> bytes:
+def cached_encode_png(
+    image_digest: str,
+    confidence: float,
+    modified_ns: int,
+    _annotated_image,
+) -> bytes:
     """Cache PNG export bytes for instant downloading of annotated detection outputs."""
     buffer = BytesIO()
     _annotated_image.save(buffer, format="PNG", optimize=True)
@@ -116,15 +121,14 @@ def build_sidebar_class_list_html(query: str) -> tuple[int, str]:
     return len(filtered), f'<div class="sb-class-scroll">{"".join(rows)}</div>'
 
 
-def get_checkpoint_state() -> tuple[object | None, bool, str | None, int]:
-    """Load cached model and report whether it matches the 30-class target."""
+def get_checkpoint_state() -> tuple[object | None, str | None, int]:
+    """Load the cached 30-class checkpoint or return its validation error."""
     modified_ns = MODEL_PATH.stat().st_mtime_ns if MODEL_PATH.is_file() else 0
     try:
         model = get_model(MODEL_PATH, modified_ns)
-        is_trained = len(model.names) == EXPECTED_CLASSES
-        return model, is_trained, None, modified_ns
+        return model, None, modified_ns
     except CheckpointError as exc:
-        return None, False, str(exc), modified_ns
+        return None, str(exc), modified_ns
 
 
 def render_sidebar() -> float:
@@ -243,7 +247,6 @@ def _toggle_state(state_key: str) -> None:
 
 def render_detection_group(
     group: DetectionGroup,
-    object_name: str,
     image_digest: str,
     group_index: int,
     is_last: bool = False,
@@ -253,7 +256,7 @@ def render_detection_group(
     display_label = TRAFFIC_SIGN_CLASSES[matched_id] if matched_id is not None else group.label
     id_prefix = f"Kelas {matched_id} · " if matched_id is not None else ""
     category_badge = ""
-    if object_name == "rambu" and matched_id is not None:
+    if matched_id is not None:
         category = classify_sign_category(display_label)
         badge_cls = CATEGORY_BADGE_CLASS.get(category, "badge-petunjuk")
         category_badge = f'<span class="sign-badge {badge_cls}">{category}</span>'
@@ -274,7 +277,7 @@ def render_detection_group(
                 <span>{escape(id_prefix + display_label)}</span>
                 {category_badge}
               </div>
-              <strong class="det-count">{count} {object_name}</strong>
+              <strong class="det-count">{count} rambu</strong>
             </div>
             <div class="det-meta"><span>{confidence_label}: <strong>{top.confidence:.1%}</strong></span>{box_html}</div>
             <div class="conf-track"><div class="conf-fill" style="width: {pct}%;"></div></div>
@@ -301,7 +304,7 @@ def render_detection_group(
         if show_details:
             for index, item in enumerate(group.items, start=1):
                 _render_html(
-                    f'<div class="det-detail-card"><strong>{object_name.title()} {index}</strong> · '
+                    f'<div class="det-detail-card"><strong>Rambu {index}</strong> · '
                     f'Keyakinan: {item.confidence:.1%} · <span class="det-coords">Kotak: {list(item.box)}</span></div>'
                 )
     else:
@@ -333,17 +336,17 @@ def render_results(
         st.error("Analisis gambar gagal. Periksa checkpoint dan coba gambar lain.")
         return
 
-    is_trained = len(model.names) == EXPECTED_CLASSES
-    object_name = "rambu" if is_trained else "objek"
     width, height = image.size
     size_kb = f"{file_size_bytes / 1024:.1f} KB" if file_size_bytes > 0 else "Tervalidasi"
 
     header_col, dl_col = st.columns([3, 1], vertical_alignment="center")
     with header_col:
-        st.subheader(f"Hasil deteksi · {len(detections)} {object_name}")
+        st.subheader(f"Hasil deteksi · {len(detections)} rambu")
     with dl_col:
         try:
-            png_bytes = cached_encode_png(image_digest, round(confidence, 2), annotated)
+            png_bytes = cached_encode_png(
+                image_digest, round(confidence, 2), modified_ns, annotated
+            )
             st.download_button(
                 label="Unduh Hasil PNG",
                 icon=":material/download:",
@@ -359,7 +362,7 @@ def render_results(
         peak_conf = max(item.confidence for item in detections)
         avg_conf = sum(item.confidence for item in detections) / len(detections)
         m1, m2, m3 = st.columns(3)
-        m1.metric("Total Terdeteksi", f"{len(detections)} {object_name}")
+        m1.metric("Total Terdeteksi", f"{len(detections)} rambu")
         m2.metric("Keyakinan Tertinggi", f"{peak_conf:.1%}")
         m3.metric("Rata-rata Keyakinan", f"{avg_conf:.1%}")
 
@@ -374,7 +377,6 @@ def render_results(
             for index, group in enumerate(top_groups):
                 render_detection_group(
                     group,
-                    object_name,
                     image_digest,
                     index,
                     is_last=(index == visible_count - 1 and not remaining),
@@ -390,7 +392,6 @@ def render_results(
                         idx = 3 + offset
                         render_detection_group(
                             group,
-                            object_name,
                             image_digest,
                             idx,
                             is_last=(idx == len(groups) - 1),
@@ -403,9 +404,7 @@ def render_results(
                     args=(state_key,),
                 )
     else:
-        st.info(
-            f"Belum ada {object_name} yang terdeteksi. Coba gambar lain atau turunkan ambang keyakinan."
-        )
+        st.info("Belum ada rambu yang terdeteksi. Coba gambar lain atau turunkan ambang keyakinan.")
 
     left, right = st.columns(2, gap="medium")
     with left:
@@ -413,7 +412,7 @@ def render_results(
     with right:
         st.image(
             annotated,
-            caption=f"Lokasi {object_name} terdeteksi",
+            caption="Lokasi rambu terdeteksi",
             width="stretch",
         )
 
@@ -438,7 +437,7 @@ def main() -> None:
     render_overview()
 
     st.subheader("Deteksi Rambu")
-    _, _, checkpoint_error, _ = get_checkpoint_state()
+    _, checkpoint_error, _ = get_checkpoint_state()
     if checkpoint_error:
         st.warning(checkpoint_error)
 
