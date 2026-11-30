@@ -461,6 +461,7 @@ def main() -> None:
             type=["jpg", "jpeg", "png"],
             label_visibility="collapsed",
         )
+        st.caption("JPG atau PNG · Maksimal 5 MB per gambar")
     with camera_tab:
         camera = st.camera_input("Ambil foto rambu")
 

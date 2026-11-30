@@ -528,7 +528,6 @@ section[data-testid="stSidebar"] h5 {
   border-radius: var(--radius-md) !important;
 }
 
-[data-testid="stFileUploaderDropzoneInstructions"],
 [data-testid="stFileUploaderDropzone"] [data-testid="stBaseButton-secondary"] p {
   position: absolute;
   width: 1px;
@@ -539,6 +538,10 @@ section[data-testid="stSidebar"] h5 {
   clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
+}
+
+[data-testid="stFileUploaderDropzoneInstructions"] {
+  display: none !important;
 }
 
 [data-testid="stFileUploaderDropzone"] [data-testid="stIconMaterial"] {
