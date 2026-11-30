@@ -110,6 +110,22 @@ def test_load_detector_rejects_other_model_task(tmp_path, monkeypatch):
         load_detector(checkpoint)
 
 
+def test_load_detector_logs_underlying_failure(tmp_path, monkeypatch, caplog):
+    checkpoint = tmp_path / "yolov8n.pt"
+    checkpoint.write_bytes(b"model")
+
+    def fail_to_load(_path):
+        raise RuntimeError("missing native library")
+
+    monkeypatch.setitem(sys.modules, "ultralytics", SimpleNamespace(YOLO=fail_to_load))
+
+    with pytest.raises(CheckpointError, match="Checkpoint tidak dapat dimuat"):
+        load_detector(checkpoint)
+
+    assert "missing native library" in caplog.text
+    assert any(record.exc_info for record in caplog.records)
+
+
 def test_predict_returns_annotated_image_and_no_detections(monkeypatch):
     image = Image.new("RGB", (2, 2), "red")
     class ImageArray:

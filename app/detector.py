@@ -2,9 +2,13 @@
 
 from dataclasses import dataclass
 from itertools import groupby
+import logging
 from pathlib import Path
 
 from PIL import Image
+
+
+logger = logging.getLogger(__name__)
 
 
 class CheckpointError(RuntimeError):
@@ -50,6 +54,7 @@ def load_detector(path: Path):
     except CheckpointError:
         raise
     except Exception as exc:
+        logger.exception("Failed to load YOLO checkpoint at %s", path)
         raise CheckpointError("Checkpoint tidak dapat dimuat.") from exc
 
 
