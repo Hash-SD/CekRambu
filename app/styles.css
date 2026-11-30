@@ -502,21 +502,47 @@ section[data-testid="stSidebar"] h5 {
 
 /* Soft Dropzone, Alerts & Buttons */
 [data-testid="stFileUploaderDropzone"] {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-height: 8rem;
   background: var(--inset) !important;
   border: 1.5px dashed rgba(29, 29, 31, 0.14) !important;
   border-radius: var(--radius-lg) !important;
-  padding: 1.25rem 1.4rem !important;
+  padding: 1rem !important;
   transition-property: border-color, background-color;
   transition-duration: 150ms;
   transition-timing-function: ease-out;
 }
 
 [data-testid="stFileUploaderDropzone"] [data-testid="stBaseButton-secondary"] {
+  display: grid !important;
+  place-items: center !important;
+  width: 3.75rem;
+  height: 3.75rem;
+  padding: 0 !important;
   background: var(--page) !important;
   border: 1px solid transparent !important;
   box-shadow: var(--shadow-pill) !important;
   color: var(--text) !important;
-  border-radius: 10px !important;
+  border-radius: var(--radius-md) !important;
+}
+
+[data-testid="stFileUploaderDropzoneInstructions"],
+[data-testid="stFileUploaderDropzone"] [data-testid="stBaseButton-secondary"] p {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+[data-testid="stFileUploaderDropzone"] [data-testid="stIconMaterial"] {
+  font-size: 1.75rem !important;
 }
 
 [data-testid="stAlert"] {
@@ -628,12 +654,13 @@ section[data-testid="stSidebar"] h5 {
 }
 
 [data-testid="stHorizontalBlock"]:has([data-testid="stDownloadButton"]) > [data-testid="stColumn"]:first-child {
-  flex: 1 1 220px !important;
+  flex: 1 1 max-content !important;
   width: auto !important;
   min-width: 0 !important;
 }
 
 [data-testid="stHorizontalBlock"]:has([data-testid="stDownloadButton"]) h3 {
+  font-size: clamp(1rem, 0.8rem + 0.65cqi, 1.25rem) !important;
   line-height: 1.4 !important;
   text-wrap: pretty;
   overflow-wrap: break-word;
@@ -982,15 +1009,6 @@ summary:focus-visible,
 
   .page-header h1 {
     font-size: 1.45rem;
-  }
-
-  [data-testid="stHorizontalBlock"]:has([data-testid="stDownloadButton"]) > [data-testid="stColumn"]:first-child {
-    flex-basis: 100% !important;
-  }
-
-  [data-testid="stHorizontalBlock"]:has([data-testid="stDownloadButton"]) > [data-testid="stColumn"]:last-child {
-    flex: 1 1 100% !important;
-    min-width: 0 !important;
   }
 
   [data-testid="stMetric"] {

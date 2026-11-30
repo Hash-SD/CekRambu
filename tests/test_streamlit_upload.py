@@ -8,6 +8,21 @@ from PIL import Image
 from streamlit.testing.v1 import AppTest
 
 from app.config import MODEL_PATH
+from app.main import format_class_names
+
+
+@pytest.mark.parametrize(
+    ("labels", "expected"),
+    [
+        ((), "Tidak ada rambu"),
+        (("Dilarang Masuk",), "Dilarang Masuk"),
+        (("Dilarang Masuk", "Dilarang Parkir"), "Dilarang Masuk dan Dilarang Parkir"),
+        (("Dilarang Masuk", "Dilarang Parkir", "SPBU"), "Dilarang Masuk, Dilarang Parkir, dan SPBU"),
+        (("A", "B", "C", "D"), "A, B, C, dan D"),
+    ],
+)
+def test_class_name_list_uses_indonesian_conjunction(labels, expected):
+    assert format_class_names(labels) == expected
 
 
 @pytest.mark.skipif(not MODEL_PATH.is_file(), reason="Local YOLO checkpoint unavailable")
@@ -18,6 +33,8 @@ def test_one_uploaded_image_is_detected():
 
     app = AppTest.from_file(str(entry)).run(timeout=30)
     assert any("--page: #ffffff" in item.value for item in app.get("html"))
+    assert app.file_uploader[0].label == "Pilih gambar rambu"
+    assert not app.info
     app.file_uploader[0].upload("coba.png", data.getvalue(), "image/png").run(timeout=60)
 
     assert not app.exception
@@ -123,7 +140,7 @@ app.render_results(Image.new("RGB", (320, 240), "white"), 0.15)
     assert app.metric[0].value == "7 rambu"
     assert any(
         item.value == (
-            "Hasil deteksi = Dilarang Masuk, Rumah Sakit, Tempat Parkir, SPBU, Masjid"
+            "Hasil deteksi = Dilarang Masuk, Rumah Sakit, Tempat Parkir, SPBU, dan Masjid"
         )
         for item in app.subheader
     )

@@ -12,7 +12,6 @@ from app.config import (
     APP_TITLE,
     APP_VERSION,
     EXPECTED_CLASSES,
-    MAX_UPLOAD_BYTES,
     MODEL_DISPLAY_NAME,
     MODEL_PATH,
     TRAFFIC_SIGN_CATALOG,
@@ -191,7 +190,8 @@ def render_sidebar() -> float:
             if count == 0:
                 st.caption("Tidak ada kelas rambu yang cocok.")
             else:
-                st.caption(f"Total kelas: {EXPECTED_CLASSES} · Menampilkan {count} kelas:")
+                if query.strip():
+                    st.caption(f"{count} kelas cocok")
                 _render_html(list_html)
 
         if st.button("Bersihkan Cache Inferensi", icon=":material/delete_sweep:", width="stretch"):
@@ -311,6 +311,17 @@ def render_detection_group(
         _render_html(row_html)
 
 
+def format_class_names(labels: tuple[str, ...]) -> str:
+    """Join detected class names with a natural Indonesian conjunction."""
+    if not labels:
+        return "Tidak ada rambu"
+    if len(labels) == 1:
+        return labels[0]
+    if len(labels) == 2:
+        return f"{labels[0]} dan {labels[1]}"
+    return f"{', '.join(labels[:-1])}, dan {labels[-1]}"
+
+
 def render_results(
     image,
     confidence: float,
@@ -339,8 +350,8 @@ def render_results(
     width, height = image.size
     size_kb = f"{file_size_bytes / 1024:.1f} KB" if file_size_bytes > 0 else "Tervalidasi"
     groups = group_detections(detections)
-    class_names = ", ".join(group.label for group in groups)
-    result_heading = f"Hasil deteksi = {class_names or 'Tidak ada rambu'}"
+    class_names = format_class_names(tuple(group.label for group in groups))
+    result_heading = f"Hasil deteksi = {class_names}"
 
     header_col, dl_col = st.columns([3, 1], vertical_alignment="center")
     with header_col:
@@ -351,7 +362,7 @@ def render_results(
                 image_digest, round(confidence, 2), modified_ns, annotated
             )
             st.download_button(
-                label="Unduh Hasil PNG",
+                label="Unduh gambar",
                 icon=":material/download:",
                 data=png_bytes,
                 file_name=f"deteksi_{file_name.rsplit('.', 1)[0]}.png",
@@ -446,16 +457,15 @@ def main() -> None:
     upload_tab, camera_tab = st.tabs([":material/upload_file: Unggah gambar", ":material/photo_camera: Ambil foto"])
     with upload_tab:
         uploaded = st.file_uploader(
-            "Pilih gambar rambu (JPG atau PNG, maks. 5 MB)",
+            "Pilih gambar rambu",
             type=["jpg", "jpeg", "png"],
-            help=f"Batas ukuran berkas {MAX_UPLOAD_BYTES // (1024 * 1024)} MB. Gambar yang sama akan diproses secara instan melalui cache.",
+            label_visibility="collapsed",
         )
     with camera_tab:
         camera = st.camera_input("Ambil foto rambu")
 
     selected = uploaded or camera
     if selected is None:
-        st.info("Pilih gambar JPG/PNG atau ambil foto untuk memulai analisis.")
         return
 
     try:
