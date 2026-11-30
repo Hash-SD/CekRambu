@@ -338,10 +338,13 @@ def render_results(
 
     width, height = image.size
     size_kb = f"{file_size_bytes / 1024:.1f} KB" if file_size_bytes > 0 else "Tervalidasi"
+    groups = group_detections(detections)
+    class_names = ", ".join(group.label for group in groups)
+    result_heading = f"Hasil deteksi = {class_names or 'Tidak ada rambu'}"
 
     header_col, dl_col = st.columns([3, 1], vertical_alignment="center")
     with header_col:
-        st.subheader(f"Hasil deteksi · {len(detections)} rambu")
+        st.subheader(result_heading, wrap=True)
     with dl_col:
         try:
             png_bytes = cached_encode_png(
@@ -366,7 +369,6 @@ def render_results(
         m2.metric("Keyakinan Tertinggi", f"{peak_conf:.1%}")
         m3.metric("Rata-rata Keyakinan", f"{avg_conf:.1%}")
 
-        groups = group_detections(detections)
         with st.container(border=True):
             remaining = groups[3:]
             top_groups = groups[:3]

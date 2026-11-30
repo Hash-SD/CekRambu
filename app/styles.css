@@ -633,6 +633,12 @@ section[data-testid="stSidebar"] h5 {
   min-width: 0 !important;
 }
 
+[data-testid="stHorizontalBlock"]:has([data-testid="stDownloadButton"]) h3 {
+  line-height: 1.4 !important;
+  text-wrap: pretty;
+  overflow-wrap: break-word;
+}
+
 [data-testid="stHorizontalBlock"]:has([data-testid="stDownloadButton"]) > [data-testid="stColumn"]:last-child {
   flex: 0 0 auto !important;
   width: auto !important;
@@ -977,9 +983,11 @@ summary:focus-visible,
   .page-header h1 {
     font-size: 1.45rem;
   }
-}
 
-@container main-canvas (max-width: 480px) {
+  [data-testid="stHorizontalBlock"]:has([data-testid="stDownloadButton"]) > [data-testid="stColumn"]:first-child {
+    flex-basis: 100% !important;
+  }
+
   [data-testid="stHorizontalBlock"]:has([data-testid="stDownloadButton"]) > [data-testid="stColumn"]:last-child {
     flex: 1 1 100% !important;
     min-width: 0 !important;

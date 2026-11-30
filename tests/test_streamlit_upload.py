@@ -23,7 +23,7 @@ def test_one_uploaded_image_is_detected():
     assert not app.exception
     assert not app.error
     assert len(app.get("image")) == 2
-    assert any("Hasil deteksi" in item.value and "rambu" in item.value for item in app.subheader)
+    assert any(item.value == "Hasil deteksi = Tidak ada rambu" for item in app.subheader)
 
     elements = list(app.main)
     summary_index = next(
@@ -79,6 +79,9 @@ app.render_results(
         if type(element).__name__ == "Html" and "Berkas aktif:" in element.value
     )
     assert detail_index < min(image_indices) < max(image_indices) < metadata_index
+    assert any(
+        item.value == "Hasil deteksi = Dilarang Berhenti" for item in app.subheader
+    )
     assert "Dilarang Berhenti" in elements[detail_index].value
     assert "Larangan" in elements[detail_index].value
     metadata = elements[metadata_index].value
@@ -118,6 +121,12 @@ app.render_results(Image.new("RGB", (320, 240), "white"), 0.15)
 
     assert not app.exception
     assert app.metric[0].value == "7 rambu"
+    assert any(
+        item.value == (
+            "Hasil deteksi = Dilarang Masuk, Rumah Sakit, Tempat Parkir, SPBU, Masjid"
+        )
+        for item in app.subheader
+    )
     assert not app.expander
     detail_button = next(button for button in app.button if button.label == "Buka rincian")
     assert any("Lihat 2 jenis lainnya" in button.label for button in app.button)
@@ -144,3 +153,23 @@ app.render_results(Image.new("RGB", (320, 240), "white"), 0.15)
     assert len(expanded_rows) == 5
     assert "SPBU" in expanded_rows[3]
     assert "Masjid" in expanded_rows[4]
+
+
+def test_no_detection_heading_has_no_class_names():
+    script = '''
+from types import SimpleNamespace
+from PIL import Image
+import app.main as app
+from app.config import TRAFFIC_SIGN_CLASSES
+
+app.get_model = lambda *args: SimpleNamespace(names=dict(TRAFFIC_SIGN_CLASSES))
+app.run_cached_inference = lambda *args: (
+    Image.new("RGB", (2, 2), "white"), [], 10
+)
+app.cached_encode_png = lambda *args: b"png"
+app.render_results(Image.new("RGB", (2, 2), "white"), 0.25)
+'''
+    app = AppTest.from_string(script).run(timeout=30)
+
+    assert not app.exception
+    assert any(item.value == "Hasil deteksi = Tidak ada rambu" for item in app.subheader)
